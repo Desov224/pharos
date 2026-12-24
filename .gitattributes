@@ -7,3 +7,5 @@
 *.glb binary
 *.png binary
 *.ttf binary
+*.unityweb binary
+*.bat text eol=crlf
