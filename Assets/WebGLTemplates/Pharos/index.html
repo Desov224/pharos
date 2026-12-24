@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{{ PRODUCT_NAME }}}</title>
+<style>html,body{margin:0;height:100%;background:#051a1a;color:#efe6cf;font:18px/1.45 Georgia,serif;overflow:hidden}#c{display:block;width:100vw;height:100vh;outline:none}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;background:#051a1a;text-align:center;padding:24px}#load b{font-size:clamp(32px,6vw,54px);font-weight:400}#bar{width:min(320px,70vw);height:6px;background:#12363b}#bar i{display:block;height:100%;width:0;background:#ff6a35}#msg{color:#b9b39c;max-width:520px}</style></head>
+<body><canvas id="c" tabindex="1"></canvas><div id="load"><b>Фарос: восхождение</b><div id="bar"><i></i></div><div id="msg" role="status">Загружаю игру…</div></div>
+<script src="Build/{{{ LOADER_FILENAME }}}"></script><script>
+const c=document.getElementById('c'),msg=document.getElementById('msg'),bar=document.querySelector('#bar i');c.addEventListener('contextmenu',e=>e.preventDefault());
+// браузер может отказать в захвате мыши: игра идёт дальше без него
+const lock=c.requestPointerLock;if(lock)c.requestPointerLock=function(...a){const p=lock.apply(this,a);if(p&&p.catch)p.catch(()=>{});return p};
+if(location.protocol==='file:')msg.textContent='Игра не запускается прямо из папки. Открой её через itch.io или локальный сервер.';
+else createUnityInstance(c,{arguments:[],dataUrl:"Build/{{{ DATA_FILENAME }}}",frameworkUrl:"Build/{{{ FRAMEWORK_FILENAME }}}",codeUrl:"Build/{{{ CODE_FILENAME }}}",streamingAssetsUrl:"StreamingAssets",companyName:"{{{ COMPANY_NAME }}}",productName:"{{{ PRODUCT_NAME }}}",productVersion:"{{{ PRODUCT_VERSION }}}",autoSyncPersistentDataPath:true,devicePixelRatio:Math.min(window.devicePixelRatio||1,1.5)},p=>{bar.style.width=p*100+'%';if(p>.89)msg.textContent='Почти готово…'}).then(u=>{document.getElementById('load').remove();c.focus()}).catch(e=>{msg.textContent='Не удалось запустить игру: '+e})
+</script></body></html>

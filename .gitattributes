@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.asset -text
+*.unity -text
+*.prefab -text
+*.mat -text
+*.pm binary
+*.glb binary
+*.png binary
+*.ttf binary
