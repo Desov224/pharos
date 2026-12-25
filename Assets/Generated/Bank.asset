@@ -2452,6 +2452,8 @@ MonoBehaviour:
   - 5.25
   - 10.25
   font: {fileID: 12800000, guid: c32eefa83da887e48b9fb8fc8057dc0c, type: 3}
+  skin: {fileID: 4900000, guid: 111dadd79e2b629429b318c704d02f4d, type: 3}
+  anim: {fileID: 4900000, guid: f45b16a2e6dcbe84891f5e4c8646ed0f, type: 3}
   sphere: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
   octa: {fileID: 4300000, guid: 52a339e0f1ab7614e8cd758b59fa7e77, type: 2}
   shard: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}

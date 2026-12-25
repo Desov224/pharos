@@ -13,3 +13,6 @@
 .idea/
 .vscode/
 *.log
+# движения Mixamo: исходные данные нельзя раздавать отдельно от игры
+/Assets/Art/Anim/guardian_a.bytes
+/Assets/Art/Anim/guardian_a.bytes.meta

@@ -6,10 +6,11 @@ public partial class Game:MonoBehaviour{
  public View V=new View();[NonSerialized]public string mode="title",cls="sword";[NonSerialized]public bool night,god,test,cleared;[NonSerialized]public int wave=-1,kills;[NonSerialized]public float finT,fade,camY,camT,camA;Action mid;bool fading;[NonSerialized]public float playT,waveT,deadT,hurtA,shake,stop,titleT;
  float inX,inZ;bool heldL;Mesh barMesh;List<(float t,Action f)> later=new List<(float,Action)>();Dictionary<string,Rig> show=new Dictionary<string,Rig>();VMod vm;bool locked;float prevCap,lastTouch;public bool Look=>V.mode!="iso";
  public void After(float t,Action f)=>later.Add((t,f));public void Kick(float v)=>shake=Mathf.Max(shake,v);
+ public static bool oldHero;
  void Awake(){I=this;Application.targetFrameRate=-1;QualitySettings.vSyncCount=1;barMesh=new Mesh{vertices=new[]{new Vector3(-.5f,-.5f,0),new Vector3(.5f,-.5f,0),new Vector3(.5f,.5f,0),new Vector3(-.5f,.5f,0)},uv=new[]{new Vector2(0,0),new Vector2(1,0),new Vector2(1,1),new Vector2(0,1)},triangles=new[]{0,1,2,0,2,3}};barMesh.bounds=new Bounds(Vector3.zero,Vector3.one*3);
   Shader.SetGlobalFloat("_GT",0);sfx=new Sfx(gameObject);world=new World(bank,transform,sun,volume);fx=new Fx(bank,transform);
   arrowSrc=Instantiate(bank.archer.GetComponentsInChildren<Transform>(true).First(t=>t.name=="arrow").gameObject,transform);arrowSrc.SetActive(false);
-  foreach(var k in new[]{"sword","bow"}){var r=new Rig(k=="sword"?bank.guardian:bank.archer,k);r.Own(null);show[k]=r;}vm=new VMod(this);
+  foreach(var k in new[]{"sword","bow"}){var r=new Rig(k=="sword"?bank.guardian:bank.archer,k);if(k=="sword"&&bank.skin&&bank.anim&&!oldHero){r.skin=new Skin(r,bank);r.Collect();}r.Own(null);show[k]=r;}vm=new VMod(this);
   cls=PlayerPrefs.GetString("cls","sword");night=PlayerPrefs.GetInt("night",0)==1;V.mode=PlayerPrefs.GetString("view","tp");if(!show.ContainsKey(cls))cls="sword";if(V.mode!="fp"&&V.mode!="iso")V.mode="tp";sfx.Mute(PlayerPrefs.GetInt("mute",0)==1);ui=new UI(this);Title();}
  public void SetNight(bool n){night=n;PlayerPrefs.SetInt("night",n?1:0);world.SetNight(n);}
  public void SetCls(string k){cls=k;titleT=0;PlayerPrefs.SetString("cls",k);}

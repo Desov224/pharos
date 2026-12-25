@@ -3,7 +3,7 @@ using System.Collections.Generic;using UnityEngine;using static M;
 public class Rig{
  public GameObject g;public Transform root;public string kind;public float run,ph,rel,seed,scale=1;public bool guard;
  public Joint hip,tor,head,armR,elR,handR,armL,elL,handL,legR,knR,legL,knL;public Transform rig,sword,bow,up,lo,arrow;public float swordZ,hipY,hipZ,hipX;
- public bool human=true;public System.Action<float,Anim> extra;public System.Action kill;public Cape cape;public List<Material> own=new List<Material>();public List<Renderer> rends=new List<Renderer>();public GameObject bar;public Material barM;
+ public bool human=true;public System.Action<float,Anim> extra;public System.Action kill;public Cape cape;public List<Material> own=new List<Material>();public List<Renderer> rends=new List<Renderer>();public GameObject bar;public Material barM;public Skin skin;
  float bu,pl,dr;static readonly Quaternion QB=Eu(-.38f,-1.25f,-.83f);Quaternion[] from=new Quaternion[5],goal=new Quaternion[5];Transform[] L;
  public Rig(GameObject prefab,string kind){this.kind=kind;g=new GameObject(kind);root=g.transform;var m=Object.Instantiate(prefab,root,false);seed=Rnd(6);ph=Rnd(6);
   var d=new Dictionary<string,Transform>();foreach(var t in m.GetComponentsInChildren<Transform>())d[t.name]=t;Joint J(string n)=>new Joint(d[n]);
@@ -20,7 +20,7 @@ public class Rig{
  public void Kill(){kill?.Invoke();foreach(var m in own)Object.Destroy(m);if(barM)Object.Destroy(barM);if(cape!=null)cape.Kill();Object.Destroy(g);}
  public static void Strings(Transform up,Transform lo,Transform ar,float d){foreach(var q in new[]{up,lo}){var h=new Vector3(0,-q.localPosition.y,-d);var s=q.localScale;s.y=h.magnitude;q.localScale=s;q.localRotation=Quaternion.FromToRotation(Vector3.up,h.normalized);}ar.localPosition=new Vector3(0,0,-.135f-d);}
  static Vector3 V(float x,float y,float z)=>new Vector3(x,y,z);
- public void Animate(float dt,Anim a){if(human)Body(dt,a);extra?.Invoke(dt,a);}
+ public void Animate(float dt,Anim a){if(skin!=null){skin.Step(dt,a);return;}if(human)Body(dt,a);extra?.Invoke(dt,a);}
  void Body(float dt,Anim a){float T=Time.time;run=Damp(run,Mathf.Clamp(a.v/4.8f,0,1.12f),10,dt);float r=a.air?run*.25f:run;ph+=dt*(1.4f+a.v*2/scale)*(a.air?.3f:1);
   float rl=a.rel;int sg=1;if(Mathf.Abs(rl)>PI/2+.15f){rl-=Mathf.Sign(rl)*PI;sg=-1;}rel=Damp(rel,a.v>.3f?rl:0,12,dt);float hy=Mathf.Clamp(rel,-1.1f,1.1f)*.85f;
   float s=Sin(ph)*sg,c=Cos(ph),id=1-Mathf.Min(1,r*2),br=Sin(T*2.1f+seed)*.035f,sw=Sin(T*.8f+seed)*id;const float k=22;
@@ -50,7 +50,7 @@ public class Rig{
   var hp=hip.t.localPosition;hp.y=.09f+(Mathf.Abs(c)*.085f-.03f)*r+br*.12f;hip.t.localPosition=hp;hipY=Damp(hipY,bowing?hb:hy-s*.1f*r,14,dt);hipZ=c*.06f*r+sw*.035f;hip.t.localRotation=Eu(0,hipY,hipZ);if(bowing)ty+=.55f;
   tor.To(tx,ty,tz-c*.04f*r,ff,dt,ze);armR.To(aR.x,aR.y,aR.z,ff,dt,ze);elR.To(eR.x,eR.y,eR.z,ff,dt,ze);handR.To(hR,0,0,ff,dt,ze);armL.To(aL.x,aL.y,aL.z,ff,dt,ze);elL.To(eL.x,eL.y,eL.z,ff,dt,ze);handL.Set();head.To(hx-tx*.55f,Mathf.Clamp(-ty*.75f,-1.2f,1.2f),-tz*.6f,18,dt,.7f);
   float rx=rolling?Ease(a.roll)*2*PI:0,y=rolling?.85f-Sin(a.roll*PI)*.34f:.85f,sq=Mathf.Clamp(a.sq,-.2f,.3f);rig.localScale=V(1+sq*.5f,1-sq,1+sq*.5f);if(sq>0)y-=sq*.55f;if(rolling)y=Mathf.Max(y,.12f-1.08f*Cos(rx+tor.r.x*.9f));Pose(rx,a.spin,y);if(bow)Archer(dt,a);}
- public void Pose(float rx,float ry,float y){rig.localRotation=Eu(rx,ry,0);rig.localPosition=new Vector3(0,y,0);}
+ public void Pose(float rx,float ry,float y){if(skin!=null)return;rig.localRotation=Eu(rx,ry,0);rig.localPosition=new Vector3(0,y,0);}
  static float L_(float a,float b,float t)=>a+(b-a)*t;
  /* лучник: левая рука держит лук прямо, правая по двухзвенной схеме тянется к тетиве */
  void Archer(float dt,Anim a){bool on=a.atk=="bow"&&!a.stun;float p=a.p;bu=Damp(bu,on?p<=.3f?1:Mathf.Clamp01((1-p)*2.2f):0,on?26:14,dt);float d=on&&p<=.3f?Ease(Mathf.Clamp01(p/.28f))*.6f:0;pl=d>=pl?d:Damp(pl,0,60,dt);if(on&&p<=.3f)dr=d;Strings(up,lo,arrow,pl);bool sh=on&&p<=.3f;if(arrow.gameObject.activeSelf!=sh)arrow.gameObject.SetActive(sh);
@@ -77,9 +77,9 @@ public class Cape{public float S=1;
  public void Step(float dt,Rig h,Vector3 wind,float gy){for(int i=0;i<N;i++){float u=i/(float)nx-.5f;A[i]=an.TransformPoint(new Vector3(u*w,-Mathf.Abs(u)*.1f,-.03f+u*u*.45f));}
   if(fresh||(A[0]-p[0]).sqrMagnitude>2.25f*S*S){fresh=false;for(int j=0;j<=ny;j++)for(int i=0;i<N;i++)p[j*N+i]=q[j*N+i]=A[i]+Vector3.down*(j/(float)ny*l*S);}
   Vector3 b=h.hip.t.position,t=h.head.t.position-b;float tl=Mathf.Max(1e-4f,t.sqrMagnitude),T=Time.time;acc=Mathf.Min(.05f,acc+dt);const float H=1/120f;
-  while(acc>=H){acc-=H;for(int k=0;k<n;k++){if(k<N){p[k]=q[k]=A[k];continue;}float f=Mathf.Sin(T*3.1f+k*.7f)*.5f+.5f;var v=(p[k]-q[k])*.978f;q[k]=p[k];p[k]+=v+(wind*f+Vector3.down*15)*(H*H);}
+  /* цельный герой сильно гнётся: плащ держим за спиной, чтобы не падал на голову */bool bk=h.skin!=null;var fw=h.tor.t.forward;var mid=an.position+fw*.03f;while(acc>=H){acc-=H;for(int k=0;k<n;k++){if(k<N){p[k]=q[k]=A[k];continue;}float f=Mathf.Sin(T*3.1f+k*.7f)*.5f+.5f;var v=(p[k]-q[k])*.978f;if(bk){v.y=Mathf.Min(v.y,.01f);v=Vector3.ClampMagnitude(v,.075f);}q[k]=p[k];p[k]+=v+(wind*f+Vector3.down*15)*(H*H);}
    for(int it=0;it<3;it++){for(int j=1;j<=ny;j++)for(int i=0;i<N;i++){int k=j*N+i;Lk(k-N,k,l*S/ny);if(i<nx)Lk(k,k+1,w*S/nx*(1+j/(float)ny*sp));}
-    for(int k=N;k<n;k++){float u=Mathf.Clamp(Vector3.Dot(p[k]-b,t)/tl,-1.1f,1);var c=b+t*u;var d=p[k]-c;float e=Mathf.Max(1e-4f,d.magnitude),R=(u<0?.3f:.25f)*S;if(e<R)p[k]+=d*((R-e)/e);if(p[k].y<gy+.03f)p[k].y=gy+.03f;}}}
+    for(int k=N;k<n;k++){float u=Mathf.Clamp(Vector3.Dot(p[k]-b,t)/tl,-1.1f,1);var c=b+t*u;var d=p[k]-c;float e=Mathf.Max(1e-4f,d.magnitude),R=(u<0?.3f:.25f)*S;if(e<R)p[k]+=d*((R-e)/e);if(bk){float o=Vector3.Dot(p[k]-mid,fw);if(o>0){var m=fw*(o*(k<N*6?.5f:.25f));p[k]-=m;q[k]-=m;}}if(p[k].y<gy+.03f)p[k].y=gy+.03f;}}}
   for(int j=0;j<=ny;j++)for(int i=0;i<N;i++){int k=j*N+i;var x=p[j*N+Mathf.Min(nx,i+1)]-p[j*N+Mathf.Max(0,i-1)];var y=p[Mathf.Max(0,j-1)*N+i]-p[Mathf.Min(ny,j+1)*N+i];G[k]=Vector3.Cross(x,y).normalized;}
   foreach(var P in parts){for(int i=0;i<P.d.Length;i++){var d=P.d[i];int x=Mathf.Min(nx-1,(int)d.x),y=Mathf.Min(ny-1,(int)d.y);float fu=d.x-x,fv=d.y-y;int a=y*N+x,c=a+1,s=a+N,z=s+1;float w0=(1-fu)*(1-fv),w1=fu*(1-fv),w2=(1-fu)*fv,w3=fu*fv;var gn=G[a]*w0+G[c]*w1+G[s]*w2+G[z]*w3;P.P[i]=p[a]*w0+p[c]*w1+p[s]*w2+p[z]*w3+gn*(d.z*S);P.Q[i]=(p[c]-p[a]).normalized*P.nn[i].x+(p[a]-p[s]).normalized*P.nn[i].y+gn*P.nn[i].z;}P.m.SetVertices(P.P);P.m.SetNormals(P.Q);}}
 }
