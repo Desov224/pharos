@@ -1,21 +1,43 @@
 using System;using System.Collections;using System.Collections.Generic;using System.IO;using System.Linq;using UnityEditor;using UnityEditor.SceneManagement;using UnityEngine;
 /* Проверка в редакторе: кадры и бои бота. В игру не попадает. */
-public static class PharosTest{public static void Run(){EditorSceneManager.OpenScene("Assets/Pharos.unity");SessionState.SetString("pharos","go");SessionState.SetBool("oldhero",Environment.GetEnvironmentVariable("PHAROS_OLD")=="1");EditorUtility.audioMasterMute=true;Game.oldHero=Environment.GetEnvironmentVariable("PHAROS_OLD")=="1";EditorApplication.update-=Go;EditorApplication.update+=Go;EditorApplication.isPlaying=true;}
+public static class PharosTest{public static void Refresh(){PharosBuild.Scene();Run();}
+ public static void Run(){EditorSceneManager.OpenScene("Assets/Pharos.unity");SessionState.SetString("pharos","go");SessionState.SetBool("oldhero",Environment.GetEnvironmentVariable("PHAROS_OLD")=="1");EditorUtility.audioMasterMute=true;Game.oldHero=Environment.GetEnvironmentVariable("PHAROS_OLD")=="1";EditorApplication.update-=Go;EditorApplication.update+=Go;EditorApplication.isPlaying=true;}
  [InitializeOnLoadMethod]static void Hook(){if(SessionState.GetString("pharos","")!="go")return;Game.oldHero=SessionState.GetBool("oldhero",false);EditorApplication.update-=Go;EditorApplication.update+=Go;}
  static int wait;static IEnumerator run;static void Go(){AudioListener.volume=0;if(EditorApplication.timeSinceStartup>400){Debug.LogError("PHAROS timeout");EditorApplication.Exit(3);return;}if(!EditorApplication.isPlaying||Game.I==null||Game.I.ui==null||wait++<6)return;SessionState.SetString("pharos","");try{if(run==null)run=All();if(run.MoveNext()){if(run.Current is int n)wait=6-n;return;}EditorApplication.Exit(0);}catch(Exception e){Debug.LogError("PHAROS fail "+e);EditorApplication.Exit(2);}}
- static IEnumerator All(){G.enabled=false;G.test=true;string cl=PlayerPrefs.GetString("cls","sword"),vw=PlayerPrefs.GetString("view","tp");int ni=PlayerPrefs.GetInt("night",0);var a=Environment.GetEnvironmentVariable("PHAROS_DO")??"floors";foreach(var x in a.Split(',')){var r=x=="floors"?Floors_():x=="foes"?FoeShots():x=="ui"?UiShots():x=="flow"?Flow():x=="hero"?Hero_():x=="clip"?Clip_():Fights(x);while(r.MoveNext())yield return r.Current;}PlayerPrefs.SetString("cls",cl);PlayerPrefs.SetString("view",vw);PlayerPrefs.SetInt("night",ni);PlayerPrefs.Save();Debug.Log("PHAROS done");}
+ static IEnumerator All(){G.enabled=false;G.test=true;string cl=PlayerPrefs.GetString("cls","sword"),vw=PlayerPrefs.GetString("view","tp");int ni=PlayerPrefs.GetInt("night",0);var a=Environment.GetEnvironmentVariable("PHAROS_DO")??"floors";foreach(var x in a.Split(',')){var r=x=="gallery"?Gallery():x=="floors"?Floors_():x=="foes"?FoeShots():x=="ui"?UiShots():x=="flow"?Flow():x=="archer"?Hero_(true):x=="hero"?Hero_():x=="clip"?Clip_():Fights(x);while(r.MoveNext())yield return r.Current;}PlayerPrefs.SetString("cls",cl);PlayerPrefs.SetString("view",vw);PlayerPrefs.SetInt("night",ni);PlayerPrefs.Save();Debug.Log("PHAROS done");}
  const float DT=1/40f,PI=Mathf.PI;static Game G=>Game.I;static string Out=>Environment.GetEnvironmentVariable("PHAROS_OUT")??"Logs";
  static void Ticks(int n,Action f=null){for(int i=0;i<n;i++){f?.Invoke();G.Tick(DT);}}
- static void Shot(string n,int w=960,int h=540){var rt=new RenderTexture(w,h,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);var cv=UnityEngine.Object.FindFirstObjectByType<Canvas>();cv.renderMode=RenderMode.ScreenSpaceCamera;cv.worldCamera=G.cam;cv.planeDistance=G.cam.nearClipPlane*1.5f;G.cam.targetTexture=rt;Canvas.ForceUpdateCanvases();G.ui.Step(0);Canvas.ForceUpdateCanvases();G.cam.Render();var o=RenderTexture.active;RenderTexture.active=rt;var t=new Texture2D(w,h,TextureFormat.RGB24,false);t.ReadPixels(new Rect(0,0,w,h),0,0);RenderTexture.active=o;G.cam.targetTexture=null;cv.renderMode=RenderMode.ScreenSpaceOverlay;File.WriteAllBytes(Out+"/"+n+".jpg",t.EncodeToJPG(88));}
+ static void Shot(string n,int w=960,int h=540){var rt=new RenderTexture(w,h,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);var cv=UnityEngine.Object.FindFirstObjectByType<Canvas>();cv.renderMode=RenderMode.ScreenSpaceCamera;cv.worldCamera=G.cam;cv.planeDistance=G.cam.nearClipPlane*1.5f;G.cam.targetTexture=rt;Canvas.ForceUpdateCanvases();G.ui.Step(0);Canvas.ForceUpdateCanvases();foreach(var sk in UnityEngine.Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None))sk.forceMatrixRecalculationPerRender=true;G.cam.Render();var o=RenderTexture.active;RenderTexture.active=rt;var t=new Texture2D(w,h,TextureFormat.RGB24,false);t.ReadPixels(new Rect(0,0,w,h),0,0);RenderTexture.active=o;G.cam.targetTexture=null;cv.renderMode=RenderMode.ScreenSpaceOverlay;File.WriteAllBytes(Out+"/"+n+".jpg",t.EncodeToJPG(94));rt.Release();UnityEngine.Object.DestroyImmediate(rt);UnityEngine.Object.DestroyImmediate(t);}
  static void Start(int fl,string cls,string view,bool night){G.god=true;G.fade=0;G.SetNight(night);G.SetCls(cls);G.SetView(view);G.own.Clear();G.StartFloor(fl);G.V.pitch=view=="fp"?-.04f:-.14f;}
  static void Cam(Vector3 p,Vector3 t,float fov){G.cam.fieldOfView=fov;G.cam.transform.position=p;G.cam.transform.LookAt(t);}
  static void Aim(){var f=Near();if(f!=null)G.V.yaw=M.Atan2(f.x-G.P.x,f.z-G.P.z);Ticks(3);}
  static Foe Near()=>G.foes.Where(q=>!q.dead&&q.st!="spawn"&&q.st!="blink").OrderBy(q=>M.Hyp(q.x-G.P.x,q.z-G.P.z)).FirstOrDefault();
+ static IEnumerator Gallery(){
+   G.Title();yield return 6;Ticks(100);
+   var canvas=UnityEngine.Object.FindFirstObjectByType<Canvas>();
+   canvas.enabled=false;
+   void Print(string id,Vector3 p,Vector3 aim,float lens){
+    Cam(p,aim,lens);Shot(id,1600,960);
+   }
+   Print("Heroes",new Vector3(-1.2f,1.24f,17.6f),new Vector3(-.76f,1.07f,12.8f),32);
+   yield return 6;
+   Print("Pharos",new Vector3(-.7f,1.24f,17.2f),new Vector3(-.71f,1.05f,12.8f),35);
+   foreach(int level in new[]{0,4,8,11}){
+    Start(level,"bow","tp",false);G.waveT=1e9f;G.wave=0;yield return 6;Ticks(48);
+    var p=G.hero.root.position;
+    Print("Scene"+level,p+new Vector3(0,2.74f,4.15f),p+new Vector3(0,1.03f,-3.05f),48);
+    G.P.st="draw";G.BotInput(0,0,true);Ticks(28);yield return 4;
+    Print("Draw"+level,p+new Vector3(2.65f,1.45f,-1.62f),p+new Vector3(0,1.31f,-.31f),34);
+    G.BotInput(0,0,false);Ticks(12);
+   }
+   canvas.enabled=true;
+ }
  static IEnumerator Floors_(){for(int i=0;i<12;i++){Start(i,i%2==0?"sword":"bow","tp",false);yield return 3;Ticks(100);Shot($"f{i:00}_a");Aim();Ticks(10);Shot($"f{i:00}_b");Start(i,"sword","iso",i%2==1);yield return 3;Ticks(110);Shot($"f{i:00}_c");Start(i,i%2==0?"bow":"sword","fp",true);yield return 3;Ticks(100);Aim();Shot($"f{i:00}_d");}}
  /* раскадровка движений героя: PHAROS_OLD=1 показывает прежнее тело */
- static IEnumerator Hero_(){Start(4,"sword","tp",false);G.waveT=1e9f;G.wave=0;yield return 3;foreach(var k in G.hero.g.GetComponentsInChildren<SkinnedMeshRenderer>(true))k.forceMatrixRecalculationPerRender=true;string pre=Environment.GetEnvironmentVariable("PHAROS_OLD")=="1"?"o_":"n_";var P=G.P;
+ static IEnumerator Hero_(bool bow=false){Start(4,bow?"bow":"sword","tp",false);G.waveT=1e9f;G.wave=0;yield return 3;foreach(var k in G.hero.g.GetComponentsInChildren<SkinnedMeshRenderer>(true))k.forceMatrixRecalculationPerRender=true;string pre=Environment.GetEnvironmentVariable("PHAROS_OLD")=="1"?"o_":"n_";if(bow)pre="bow_";var P=G.P;
   void Snap(string n,float yaw=.9f){var p=G.hero.root.position;var q=G.hero.root.rotation*Quaternion.Euler(0,yaw*57.3f,0);Cam(p+q*new Vector3(0,1.35f,3.1f),p+Vector3.up*.95f,44);Shot(pre+n,420,420);}
   void Reset(){P.x=0;P.z=5;P.vx=P.vz=0;P.st="free";P.cd=0;G.V.yaw=PI;P.ang=PI;G.BotInput(0,0,false);Ticks(24);}
+  if(bow){Reset();Snap("warm");yield return 4;P.st="draw";G.BotInput(0,0,true);Ticks(26);Snap("draw");Snap("rear",3.4f);G.BotInput(0,0,false);Ticks(18);}
   Reset();Snap("idle0");Ticks(20);Snap("idle1",PI);
   Reset();G.BotInput(0,-1,false);Ticks(16);for(int i=0;i<6;i++){Ticks(4);Snap("run"+i);}
   Reset();G.BotInput(-1,0,false);G.P.face=9;Ticks(14);for(int i=0;i<3;i++){Ticks(5);G.P.face=9;Snap("side"+i);}

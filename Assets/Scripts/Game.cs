@@ -10,7 +10,12 @@ public partial class Game:MonoBehaviour{
  void Awake(){I=this;Application.targetFrameRate=-1;QualitySettings.vSyncCount=1;barMesh=new Mesh{vertices=new[]{new Vector3(-.5f,-.5f,0),new Vector3(.5f,-.5f,0),new Vector3(.5f,.5f,0),new Vector3(-.5f,.5f,0)},uv=new[]{new Vector2(0,0),new Vector2(1,0),new Vector2(1,1),new Vector2(0,1)},triangles=new[]{0,1,2,0,2,3}};barMesh.bounds=new Bounds(Vector3.zero,Vector3.one*3);
   Shader.SetGlobalFloat("_GT",0);sfx=new Sfx(gameObject);world=new World(bank,transform,sun,volume);fx=new Fx(bank,transform);
   arrowSrc=Instantiate(bank.archer.GetComponentsInChildren<Transform>(true).First(t=>t.name=="arrow").gameObject,transform);arrowSrc.SetActive(false);
-  foreach(var k in new[]{"sword","bow"}){var r=new Rig(k=="sword"?bank.guardian:bank.archer,k);if(k=="sword"&&bank.skin&&bank.anim&&!oldHero){r.skin=new Skin(r,bank);r.Collect();}r.Own(null);show[k]=r;}vm=new VMod(this);
+  foreach(var k in new[]{"sword","bow"}){var r=new Rig(k=="sword"?bank.guardian:bank.archer,k);if(!oldHero&&(k=="sword"?bank.skin&&bank.anim:bank.archerSkin&&bank.archerAnim)){r.skin=new Skin(r,bank);r.Collect();}r.Own(m=>{
+   if(!m.HasProperty("_UseMask")||m.GetFloat("_UseMask")<.5f)return;
+   if(k=="bow")m.SetColor("_ClothTint",new Color(.038f,.33f,.34f,.89f));
+   m.SetColor("_GoldTint",new Color(.98f,.57f,.17f,.45f));
+   m.SetColor("_Rim",new Color(.106f,.079f,.041f,1f));
+  });show[k]=r;}vm=new VMod(this);
   cls=PlayerPrefs.GetString("cls","sword");night=PlayerPrefs.GetInt("night",0)==1;V.mode=PlayerPrefs.GetString("view","tp");if(!show.ContainsKey(cls))cls="sword";if(V.mode!="fp"&&V.mode!="iso")V.mode="tp";sfx.Mute(PlayerPrefs.GetInt("mute",0)==1);ui=new UI(this);Title();}
  public void SetNight(bool n){night=n;PlayerPrefs.SetInt("night",n?1:0);world.SetNight(n);}
  public void SetCls(string k){cls=k;titleT=0;PlayerPrefs.SetString("cls",k);}

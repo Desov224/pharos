@@ -36,6 +36,6 @@ Material:
     - _Seed: 0
     - _ZT: 4
     m_Colors:
-    - _C: {r: 0.17, g: 0.115522236, b: 0.054934353, a: 1}
+    - _C: {r: 0.027467737, g: 0.068668544, b: 0.060382742, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -16,3 +16,7 @@
 # движения Mixamo: исходные данные нельзя раздавать отдельно от игры
 /Assets/Art/Anim/guardian_a.bytes
 /Assets/Art/Anim/guardian_a.bytes.meta
+/Assets/Art/Anim/archer_a.bytes
+/Assets/Art/Anim/archer_a.bytes.meta
+__pycache__/
+/Workshop/

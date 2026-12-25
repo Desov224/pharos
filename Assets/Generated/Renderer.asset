@@ -25,7 +25,7 @@ MonoBehaviour:
     probeSamplingDebugTexture: {fileID: 0}
     probeVolumeBlendStatesCS: {fileID: 0}
   m_RendererFeatures:
-  - {fileID: 8072702700027065403}
+  - {fileID: 4528784489730519739}
   m_RendererFeatureMap: 
   postProcessData: {fileID: 0}
   m_AssetVersion: 3
@@ -57,7 +57,7 @@ MonoBehaviour:
   m_AccurateGbufferNormals: 0
   m_IntermediateTextureMode: 0
   m_TileOnlyMode: 0
---- !u!114 &8072702700027065403
+--- !u!114 &4528784489730519739
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -76,7 +76,7 @@ MonoBehaviour:
     AfterOpaque: 0
     Source: 1
     NormalSamples: 1
-    Intensity: 1.5
+    Intensity: 1.04
     DirectLightingStrength: 0.2
     Radius: 0.35
     Samples: 1

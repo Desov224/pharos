@@ -50,10 +50,10 @@ Material:
     - _Wet: 0
     - _World: 0
     m_Colors:
-    - _BaseColor: {r: 1, g: 0.8627451, b: 0.6509804, a: 1}
+    - _BaseColor: {r: 1, g: 0.8352941, b: 0.5803922, a: 1}
     - _ClothTint: {r: 1, g: 1, b: 1, a: 0}
     - _Crack: {r: 0, g: 0, b: 0, a: 0}
-    - _Emit: {r: 0.45, g: 0.32206213, b: 0.17159675, a: 0.45}
+    - _Emit: {r: 1.75, g: 1.1644279, b: 0.51824206, a: 1.75}
     - _Flash: {r: 0, g: 0, b: 0, a: 0}
     - _GoldTint: {r: 1, g: 1, b: 1, a: 0}
     - _Rim: {r: 0, g: 0, b: 0, a: 0}

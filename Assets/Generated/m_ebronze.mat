@@ -41,8 +41,8 @@ Material:
     - _CrackS: 22
     - _Cull: 2
     - _Dirt: 0
-    - _Metal: 0.85
-    - _Smooth: 0.6
+    - _Metal: 0.43
+    - _Smooth: 0.4
     - _Statue: 0
     - _Tile: 2
     - _UseMask: 0
@@ -50,7 +50,7 @@ Material:
     - _Wet: 0
     - _World: 0
     m_Colors:
-    - _BaseColor: {r: 0.7254902, g: 0.5176471, b: 0.27450982, a: 1}
+    - _BaseColor: {r: 0.7137255, g: 0.49411765, b: 0.21176471, a: 1}
     - _ClothTint: {r: 1, g: 1, b: 1, a: 0}
     - _Crack: {r: 0, g: 0, b: 0, a: 0}
     - _Emit: {r: 0, g: 0, b: 0, a: 0}

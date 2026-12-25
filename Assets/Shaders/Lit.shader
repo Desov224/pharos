@@ -45,8 +45,26 @@ half4 f(V i,bool ff:SV_IsFrontFace):SV_Target{
  InputData d=(InputData)0;d.positionWS=i.w;d.normalWS=n;d.viewDirectionWS=GetWorldSpaceNormalizeViewDir(i.w);d.shadowCoord=TransformWorldToShadowCoord(i.w);d.fogCoord=i.fog;d.bakedGI=SampleSH(n);d.normalizedScreenSpaceUV=GetNormalizedScreenSpaceUV(i.h);d.shadowMask=half4(1,1,1,1);
  SurfaceData s=(SurfaceData)0;s.albedo=al;s.metallic=me;s.smoothness=sm;s.occlusion=1;s.alpha=1;s.normalTS=half3(0,0,1);s.emission=_Emit.rgb+_Flash.rgb*_Flash.a;
  if(_Crack.a>.001){float2 q=i.uv*_CrackS;float2 g=q+float2(nq(q*2.1),nq(q*2.1+37.))*.6;float r=abs(nq(g)-.5)*2.,r2=abs(nq(g*2.3+11.)-.5)*2.;float k=smoothstep(.085*_Crack.a,0.,r)+.6*smoothstep(.06*_Crack.a,0.,r2);float gl=smoothstep(.3*_Crack.a,0.,r)*.22;s.emission+=_Crack.rgb*(k+gl)*(.75+.25*sin(_GT*3.+q.y));s.albedo*=1.-saturate(gl*2.);}
+ // Soft sky bounce on skin, plus a fine woven grain on dyed linen.
+ if(_UseMask>.5){
+  half4 detail=SAMPLE_TEXTURE2D(_MaskMap,sampler_MaskMap,i.uv);
+  half weave=sin(i.uv.x*4200.)*sin(i.uv.y*4150.);
+  s.albedo*=1.+.057*weave*detail.b*saturate(1.-length(fwidth(i.uv))*750.);
+  s.emission+=s.albedo*(.13+.07*saturate(n.y))*(1.-detail.r)*(1.-_Statue);
+ }
  s.emission+=_Rim.rgb*pow(1.-saturate(dot(n,d.viewDirectionWS)),2.6);
- half4 c=UniversalFragmentPBR(d,s);c.rgb=MixFog(c.rgb,i.fog);return half4(c.rgb,1);}
+ half4 c=UniversalFragmentPBR(d,s);if(_Metal>.29 && _UseMask<.5){
+  // Limit the white reflection from the procedural sky on aged metal.
+  half3 warm=s.albedo*(.7h+.45h*saturate(n.y)+.3h*saturate(dot(n,d.viewDirectionWS)));
+  half3 sheen=c.rgb/(1.+c.rgb);
+  half rim=pow(1.-saturate(dot(n,d.viewDirectionWS)),3.);
+  half3 tint=al/max(.13h,max(al.r,max(al.g,al.b)));
+  half3 keyDir=normalize(half3(.45,.78,.41));
+  half diffuse=saturate(dot(n,keyDir));
+  half glint=pow(saturate(dot(n,normalize(d.viewDirectionWS+keyDir))),22.);
+  c.rgb=warm*(.39+.61*diffuse)+sheen*tint*(.29+.33*diffuse)+rim*tint*.19+glint*half3(.53,.37,.15)+s.emission;
+ }
+ c.rgb=MixFog(c.rgb,i.fog);return half4(c.rgb,1);}
 ENDHLSL}
 Pass{Name "ShadowCaster" Tags{"LightMode"="ShadowCaster"} ColorMask 0 Cull [_Cull]
 HLSLPROGRAM

@@ -4,7 +4,7 @@ public class Rig{
  public GameObject g;public Transform root;public string kind;public float run,ph,rel,seed,scale=1;public bool guard;
  public Joint hip,tor,head,armR,elR,handR,armL,elL,handL,legR,knR,legL,knL;public Transform rig,sword,bow,up,lo,arrow;public float swordZ,hipY,hipZ,hipX;
  public bool human=true;public System.Action<float,Anim> extra;public System.Action kill;public Cape cape;public List<Material> own=new List<Material>();public List<Renderer> rends=new List<Renderer>();public GameObject bar;public Material barM;public Skin skin;
- float bu,pl,dr;static readonly Quaternion QB=Eu(-.38f,-1.25f,-.83f);Quaternion[] from=new Quaternion[5],goal=new Quaternion[5];Transform[] L;
+ public float DrawWeight=>bu;float bu,pl,dr;static readonly Quaternion QB=Eu(-.38f,-1.25f,-.83f);Quaternion[] from=new Quaternion[5],goal=new Quaternion[5];Transform[] L;
  public Rig(GameObject prefab,string kind){this.kind=kind;g=new GameObject(kind);root=g.transform;var m=Object.Instantiate(prefab,root,false);seed=Rnd(6);ph=Rnd(6);
   var d=new Dictionary<string,Transform>();foreach(var t in m.GetComponentsInChildren<Transform>())d[t.name]=t;Joint J(string n)=>new Joint(d[n]);
   rig=d["rig"];hip=J("hip");tor=J("tor");head=J("head");armR=J("armR");elR=J("elR");handR=J("handR");armL=J("armL");elL=J("elL");handL=J("handL");legR=J("legR");knR=J("knR");legL=J("legL");knL=J("knL");
@@ -20,7 +20,12 @@ public class Rig{
  public void Kill(){kill?.Invoke();foreach(var m in own)Object.Destroy(m);if(barM)Object.Destroy(barM);if(cape!=null)cape.Kill();Object.Destroy(g);}
  public static void Strings(Transform up,Transform lo,Transform ar,float d){foreach(var q in new[]{up,lo}){var h=new Vector3(0,-q.localPosition.y,-d);var s=q.localScale;s.y=h.magnitude;q.localScale=s;q.localRotation=Quaternion.FromToRotation(Vector3.up,h.normalized);}ar.localPosition=new Vector3(0,0,-.135f-d);}
  static Vector3 V(float x,float y,float z)=>new Vector3(x,y,z);
- public void Animate(float dt,Anim a){if(skin!=null){skin.Step(dt,a);return;}if(human)Body(dt,a);extra?.Invoke(dt,a);}
+ public void Animate(float dt,Anim a){if(skin!=null){if(kind=="bow"){
+   // Restore solver coordinates after the previous frame placed the visual hand.
+   tor.t.localPosition=Vector3.zero;
+   handL.t.localPosition=new Vector3(0,-.358f,0);
+   Body(dt,a);
+  }skin.Step(dt,a);return;}if(human)Body(dt,a);extra?.Invoke(dt,a);}
  void Body(float dt,Anim a){float T=Time.time;run=Damp(run,Mathf.Clamp(a.v/4.8f,0,1.12f),10,dt);float r=a.air?run*.25f:run;ph+=dt*(1.4f+a.v*2/scale)*(a.air?.3f:1);
   float rl=a.rel;int sg=1;if(Mathf.Abs(rl)>PI/2+.15f){rl-=Mathf.Sign(rl)*PI;sg=-1;}rel=Damp(rel,a.v>.3f?rl:0,12,dt);float hy=Mathf.Clamp(rel,-1.1f,1.1f)*.85f;
   float s=Sin(ph)*sg,c=Cos(ph),id=1-Mathf.Min(1,r*2),br=Sin(T*2.1f+seed)*.035f,sw=Sin(T*.8f+seed)*id;const float k=22;
